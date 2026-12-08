@@ -22,5 +22,62 @@
   "stacks": [],
   "dependsOn": [],
   "conflictsWith": [],
-  "integrationTicket": null
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "8e216391934c941e833e8cd2423da6993b46153a",
+    "targetBranch": "main",
+    "outcome": "Adopt published wellmanifest/new-project 0.20.168 (b7d2de9ad8d1e993262d99cd92d89dfede23a116) from 0.20.162.",
+    "standardAdoption": {
+      "sourceRepository": "wellmanifest/new-project",
+      "fromRevision": "8e6b51dc91a2ac7e1e771908e0fac5e12da0b9a0",
+      "toRevision": "b7d2de9ad8d1e993262d99cd92d89dfede23a116"
+    },
+    "nonGoals": [
+      "Do not modify performance specification or version in this governance ticket"
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 15,
+    "budgets": {
+      "maxAffectedComponents": 1,
+      "maxImplementationFiles": 5,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Upgrade managed governance files from 0.20.162 to 0.20.168 via Goal.",
+      "components": [
+        {
+          "name": "managed-governance-adoption",
+          "paths": [
+            ".governance/**",
+            "AGENTS.md",
+            "project/new-ticket.sh"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert commit on branch or revert merge commit to restore 0.20.162 lock."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "goal governance adopt --target-root . --source-revision b7d2de9ad8d1e993262d99cd92d89dfede23a116 --check",
+          "./project/governance-check.sh --base origin/main",
+          "wellman check --root .",
+          "pytest -q"
+        ],
+        "evidence": "Goal check, governance gate, wellman check, and pytest pass."
+      }
+    ]
+  }
 }
