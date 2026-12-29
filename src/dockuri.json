@@ -1,0 +1,139 @@
+{
+  "schema": "wellmanifest.dockuri/manifest/v1",
+  "app": "wellmanifest-performance",
+  "repository": "https://github.com/wellmanifest/performance",
+  "authority": "catalog_only_no_execution_grant",
+  "grants_execution_authority": false,
+  "operations": [
+    {
+      "id": "audit_performance_repository",
+      "name": "audit_performance_repository",
+      "uri": "proc://wellmanifest-performance/audit-repository/v1",
+      "desc": "Run offline bounded Performance v1 static repository checks without mutating files or granting authority.",
+      "effects": ["read"],
+      "runtimeRef": "src/performance.py:audit_repository",
+      "tags": ["performance", "audit", "repository"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["root"],
+        "properties": {
+          "root": {"type": "string"},
+          "max_files": {"type": "integer", "minimum": 1},
+          "max_bytes": {"type": "integer", "minimum": 1},
+          "include_tests": {"type": "boolean"}
+        }
+      },
+      "outputSchema": {
+        "type": "array",
+        "items": {"type": "object"}
+      }
+    },
+    {
+      "id": "load_performance_plan",
+      "name": "load_performance_plan",
+      "uri": "proc://wellmanifest-performance/load-plan/v1",
+      "desc": "Strictly load a Performance v1 JSON plan rejecting symlinks, duplicate keys, and non-finite numbers.",
+      "effects": ["read"],
+      "runtimeRef": "src/performance_plan.py:load_plan",
+      "tags": ["performance", "plan", "load"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path"],
+        "properties": {
+          "path": {"type": "string"}
+        }
+      },
+      "outputSchema": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "validate_performance_plan",
+      "name": "validate_performance_plan",
+      "uri": "proc://wellmanifest-performance/validate-plan/v1",
+      "desc": "Validate a Performance v1 plan fail-closed against schema, budgets, controls, invariants, and non-authority rules.",
+      "effects": ["pure"],
+      "runtimeRef": "src/performance_plan.py:validate_plan",
+      "tags": ["performance", "plan", "validate"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["plan"],
+        "properties": {
+          "plan": {"type": "object"}
+        }
+      },
+      "outputSchema": {
+        "type": "array",
+        "items": {"type": "object"}
+      }
+    },
+    {
+      "id": "parse_performance_inventory",
+      "name": "parse_performance_inventory",
+      "uri": "proc://wellmanifest-performance/parse-inventory/v1",
+      "desc": "Parse a repository inventory file into bounded relative repository paths read-only.",
+      "effects": ["read"],
+      "runtimeRef": "src/performance.py:parse_inventory",
+      "tags": ["performance", "inventory", "parse"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path"],
+        "properties": {
+          "path": {"type": "string"}
+        }
+      },
+      "outputSchema": {
+        "type": "array",
+        "items": {"type": "string"}
+      }
+    },
+    {
+      "id": "audit_performance_python_ast",
+      "name": "audit_performance_python_ast",
+      "uri": "proc://wellmanifest-performance/audit-python-ast/v1",
+      "desc": "Inspect Python source AST for Performance v1 anti-patterns read-only without executing the source.",
+      "effects": ["pure"],
+      "runtimeRef": "src/performance_ast.py:audit_python_ast",
+      "tags": ["performance", "audit", "python", "ast"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["relative", "text", "findings"],
+        "properties": {
+          "relative": {"type": "string"},
+          "text": {"type": "string"},
+          "findings": {"type": "array", "items": {"type": "object"}}
+        }
+      },
+      "outputSchema": {
+        "type": "null"
+      }
+    },
+    {
+      "id": "audit_performance_rust_source",
+      "name": "audit_performance_rust_source",
+      "uri": "proc://wellmanifest-performance/audit-rust-source/v1",
+      "desc": "Inspect Rust source lines for Performance v1 anti-patterns read-only without compiling or executing code.",
+      "effects": ["pure"],
+      "runtimeRef": "src/performance_ast.py:audit_rust_source",
+      "tags": ["performance", "audit", "rust"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["relative", "lines", "findings"],
+        "properties": {
+          "relative": {"type": "string"},
+          "lines": {"type": "array", "items": {"type": "string"}},
+          "findings": {"type": "array", "items": {"type": "object"}}
+        }
+      },
+      "outputSchema": {
+        "type": "null"
+      }
+    }
+  ]
+}
