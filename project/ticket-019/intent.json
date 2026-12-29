@@ -1,0 +1,81 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-019",
+  "summary": "Add read-only DockURI v1 catalog and live conformance tests for Performance standard",
+  "workstream": "application",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P1",
+    "origin": "health"
+  },
+  "allowedPaths": [
+    "project/ticket-019/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "src/dockuri.json",
+    "tests/test_dockuri_manifest.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "381fec547fd102b8c73336fdb8522f887238fb64",
+    "targetBranch": "main",
+    "outcome": "Add closed, read-only DockURI v1 catalog src/dockuri.json covering 6 pure/read Performance standard operations and zero-skip live-invocation conformance tests tests/test_dockuri_manifest.py without modifying src/*.py or granting execution authority.",
+    "nonGoals": [
+      "Modifying src/*.py, docs/*, or legacy worktrees ticket-014/016/017.",
+      "Granting execution_authority or acceptance_granted."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 20,
+    "budgets": {
+      "maxImplementationFiles": 2,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Register 6 existing pure/read Performance standard functions in src/dockuri.json (wellmanifest.dockuri/manifest/v1) with strict non-authoritative metadata and verify schema closure and live invocation of all 6 runtimeRefs in tests/test_dockuri_manifest.py.",
+      "components": [
+        {
+          "name": "performance-dockuri-catalog",
+          "paths": [
+            "src/dockuri.json",
+            "tests/test_dockuri_manifest.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the merge commit."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v"
+        ],
+        "evidence": "tests/test_dockuri_manifest.py"
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "PYTHONDONTWRITEBYTECODE=1 ./project/governance-check.sh"
+        ],
+        "evidence": "project/ticket-019/README.md"
+      }
+    ]
+  }
+}
