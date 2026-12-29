@@ -147,6 +147,32 @@ class PerformanceDockuriManifestTests(unittest.TestCase):
             self.assertTrue(set(op["effects"]).issubset({"pure", "read"}), op["effects"])
             self.assertEqual(op["inputSchema"]["type"], "object")
             self.assertIs(op["inputSchema"]["additionalProperties"], False)
+            self._assert_closed_schema(op["outputSchema"], op["id"])
+
+    def _assert_closed_schema(self, schema: dict[str, Any], ctx: str) -> None:
+        self.assertIsInstance(schema, dict, ctx)
+        if "anyOf" in schema:
+            self.assertTrue(schema["anyOf"], ctx)
+            for branch in schema["anyOf"]:
+                self._assert_closed_schema(branch, ctx)
+            return
+        stype = schema.get("type")
+        if stype == "object":
+            ap = schema.get("additionalProperties")
+            if ap is False:
+                props = schema.get("properties")
+                self.assertIsInstance(props, dict, ctx)
+                for key, sub in props.items():
+                    self._assert_closed_schema(sub, f"{ctx}.{key}")
+            else:
+                self.assertIsInstance(ap, dict, ctx)
+                self.assertIn("type", ap, ctx)
+        elif stype == "array":
+            items = schema.get("items")
+            self.assertIsInstance(items, dict, ctx)
+            self._assert_closed_schema(items, f"{ctx}[]")
+        else:
+            self.assertIn("type", schema, ctx)
 
     def test_runtime_refs_resolve_and_invoke_all_six_operations(self) -> None:
         manifest = _load_strict(MANIFEST_PATH)
@@ -190,6 +216,11 @@ class PerformanceDockuriManifestTests(unittest.TestCase):
             loaded_bad = resolved["load_performance_plan"](bad_path)
             bad_findings = resolved["validate_performance_plan"](loaded_bad)
             self.assertTrue(bad_findings)
+            for item in bad_findings:
+                self.assertEqual(set(item.keys()), {"code", "path", "message"})
+                self.assertIsInstance(item["code"], str)
+                self.assertIsInstance(item["path"], str)
+                self.assertIsInstance(item["message"], str)
 
             # 4. parse_performance_inventory
             parsed_inv = resolved["parse_performance_inventory"](inv_path)
@@ -207,6 +238,9 @@ class PerformanceDockuriManifestTests(unittest.TestCase):
             py_bad,
         )
         self.assertIn("PERF-AUDIT-SUBPROC-001", {item["code"] for item in py_bad})
+        for item in py_bad:
+            self.assertEqual(set(item.keys()), {"code", "path", "line", "message"})
+            self.assertIsInstance(item["line"], int)
 
         # 6. audit_performance_rust_source
         rs_clean: list[dict[str, Any]] = []
